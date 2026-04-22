@@ -1,0 +1,261 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - clinic
+      - health
+      - health-center
+      - medicio
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Fetch repository branches
+        run: git fetch origin --prune
+
+      - name: Build GitHub Pages bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p _site
+          touch _site/.nojekyll
+
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Hospital Website Templates</title>
+            <style>
+              :root {
+                color-scheme: light;
+                --bg: #f4efe8;
+                --panel: rgba(255, 255, 255, 0.86);
+                --text: #1f2a37;
+                --muted: #5c6b7a;
+                --accent: #0d7a74;
+                --accent-dark: #09534f;
+                --border: rgba(31, 42, 55, 0.1);
+                --shadow: 0 24px 60px rgba(13, 122, 116, 0.14);
+              }
+
+              * {
+                box-sizing: border-box;
+              }
+
+              body {
+                margin: 0;
+                min-height: 100vh;
+                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                color: var(--text);
+                background:
+                  radial-gradient(circle at top left, rgba(13, 122, 116, 0.18), transparent 32%),
+                  radial-gradient(circle at right, rgba(244, 162, 97, 0.18), transparent 28%),
+                  linear-gradient(180deg, #fcfaf6 0%, var(--bg) 100%);
+              }
+
+              main {
+                width: min(1080px, calc(100% - 32px));
+                margin: 0 auto;
+                padding: 56px 0 72px;
+              }
+
+              .hero {
+                background: var(--panel);
+                border: 1px solid var(--border);
+                border-radius: 28px;
+                box-shadow: var(--shadow);
+                padding: 32px;
+                backdrop-filter: blur(14px);
+              }
+
+              .eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                border-radius: 999px;
+                background: rgba(13, 122, 116, 0.1);
+                color: var(--accent-dark);
+                font-size: 14px;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                padding: 8px 12px;
+              }
+
+              h1 {
+                margin: 18px 0 12px;
+                font-size: clamp(36px, 7vw, 60px);
+                line-height: 1.02;
+              }
+
+              p {
+                margin: 0;
+                color: var(--muted);
+                font-size: 18px;
+                line-height: 1.7;
+              }
+
+              .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+                gap: 18px;
+                margin-top: 28px;
+              }
+
+              .card {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                text-decoration: none;
+                color: inherit;
+                background: rgba(255, 255, 255, 0.92);
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                padding: 22px;
+                transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+              }
+
+              .card:hover {
+                transform: translateY(-4px);
+                border-color: rgba(13, 122, 116, 0.3);
+                box-shadow: 0 18px 36px rgba(13, 122, 116, 0.12);
+              }
+
+              .branch {
+                display: inline-flex;
+                width: fit-content;
+                border-radius: 999px;
+                background: rgba(13, 122, 116, 0.08);
+                color: var(--accent-dark);
+                font-size: 13px;
+                font-weight: 700;
+                padding: 6px 10px;
+              }
+
+              .title {
+                font-size: 24px;
+                font-weight: 700;
+              }
+
+              .footer {
+                margin-top: 28px;
+                font-size: 14px;
+              }
+
+              code {
+                font-family: Consolas, "Courier New", monospace;
+                font-size: 0.95em;
+              }
+
+              @media (max-width: 640px) {
+                main {
+                  padding-top: 28px;
+                }
+
+                .hero {
+                  padding: 22px;
+                }
+
+                p {
+                  font-size: 16px;
+                }
+              }
+            </style>
+          </head>
+          <body>
+            <main>
+              <section class="hero">
+                <span class="eyebrow">Client Demo Set</span>
+                <h1>Hospital Website Templates</h1>
+                <p>
+                  Four static hospital and clinic website demos are published from separate source branches in this repository.
+                  Use the cards below to open each version. Contact and appointment forms are demo-only on GitHub Pages because Pages does not run PHP handlers.
+                </p>
+
+                <div class="grid">
+                  <a class="card" href="./clinic/">
+                    <span class="branch">branch: clinic</span>
+                    <span class="title">Clinic</span>
+                    <span>BootstrapMade clinic template with full internal pages.</span>
+                  </a>
+                  <a class="card" href="./health/">
+                    <span class="branch">branch: health</span>
+                    <span class="title">Health</span>
+                    <span>Classic health services layout with focused brochure-style pages.</span>
+                  </a>
+                  <a class="card" href="./health-center/">
+                    <span class="branch">branch: health-center</span>
+                    <span class="title">Health Center</span>
+                    <span>Compact single-page medical practice template with news detail page.</span>
+                  </a>
+                  <a class="card" href="./medicio/">
+                    <span class="branch">branch: medicio</span>
+                    <span class="title">MediCio</span>
+                    <span>Multi-section medical landing page with appointments, departments, and testimonials.</span>
+                  </a>
+                </div>
+
+                <p class="footer">
+                  Pages root: <code>https://orion2809.github.io/hospital_websites/</code>
+                </p>
+              </section>
+            </main>
+          </body>
+          </html>
+          EOF
+
+          branches=(clinic health health-center medicio)
+
+          for branch in "${branches[@]}"; do
+            if git show-ref --verify --quiet "refs/remotes/origin/${branch}"; then
+              tmp_dir="$(mktemp -d)"
+              mkdir -p "_site/${branch}"
+
+              git archive "origin/${branch}" | tar -x -C "${tmp_dir}"
+
+              rsync -a \
+                --delete \
+                --exclude='.git/' \
+                --exclude='.github/' \
+                --exclude='README.md' \
+                "${tmp_dir}/" "_site/${branch}/"
+
+              rm -rf "${tmp_dir}"
+            else
+              echo "Skipping ${branch}; branch not available yet."
+            fi
+          done
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
